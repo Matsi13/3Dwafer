@@ -1,0 +1,10 @@
+build/
+*.o
+*.a
+*.so
+*.exe
+error_log.txt
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+compile_commands.json
