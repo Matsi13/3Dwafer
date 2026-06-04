@@ -1,5 +1,8 @@
 #include "waf3d/model/transformer_workload.hpp"
 
+#include <fstream>
+#include <sstream>
+
 namespace waf3d::model {
 
 TransformerWorkload make_default_transformer_workload() {
@@ -14,6 +17,33 @@ TransformerWorkload make_default_transformer_workload() {
       {"mlp_1", 260.0e9, 4096.0, 1300.0, 300.0},
       {"output_head", 80.0e9, 1024.0, 700.0, 150.0},
   };
+  return workload;
+}
+
+TransformerWorkload load_transformer_workload_from_file(const std::string& path) {
+  std::ifstream in(path);
+  if (!in) {
+    return make_default_transformer_workload();
+  }
+
+  TransformerWorkload workload{};
+  workload.name = "layer_config_workload";
+
+  std::string line;
+  while (std::getline(in, line)) {
+    if (line.empty() || line[0] == '#') {
+      continue;
+    }
+    std::istringstream iss(line);
+    TransformerLayer layer{};
+    if (iss >> layer.name >> layer.flops >> layer.activation_mb >> layer.memory_bw_gbps >> layer.communication_gbps) {
+      workload.layers.push_back(layer);
+    }
+  }
+
+  if (workload.layers.empty()) {
+    return make_default_transformer_workload();
+  }
   return workload;
 }
 

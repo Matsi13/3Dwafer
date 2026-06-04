@@ -20,5 +20,6 @@ struct TransformerWorkload {
 };
 
 TransformerWorkload make_default_transformer_workload();
+TransformerWorkload load_transformer_workload_from_file(const std::string& path);
 
 }  // namespace waf3d::model

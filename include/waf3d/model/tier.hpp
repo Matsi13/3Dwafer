@@ -2,6 +2,7 @@
 
 #include "waf3d/model/component.hpp"
 
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -17,7 +18,7 @@ struct TierRole {
 struct Tier {
   int tier_id = 0;
   TierRole role;
-  std::vector<Component> components;
+  std::vector<std::shared_ptr<Component>> components;
   double die_width_mm = 0.0;
   double die_height_mm = 0.0;
   double local_d2d_bandwidth_gbps = 0.0;
@@ -26,6 +27,7 @@ struct Tier {
   double compute_units() const;
   double memory_mb() const;
   double power_norm() const;
+  double bandwidth_gbps() const;
   bool is_component_legal(const Component& component) const;
 };
 

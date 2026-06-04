@@ -1,6 +1,8 @@
 #include "waf3d/model/legality.hpp"
 #include "waf3d/model/transformer_workload.hpp"
 
+#include <memory>
+
 namespace waf3d {
 namespace generator {
 
@@ -8,20 +10,26 @@ namespace model = waf3d::model;
 
 namespace {
 
-model::Component make_compute_component() {
-  return {"compute_core", model::ComponentType::Compute, 10.0, 1.0, 128.0, 64.0, 50.0, 0.0, {"compute"}};
+std::shared_ptr<model::Component> make_compute_component() {
+  return std::make_shared<model::ComputeComponent>("compute_core", 10.0, 1.0, 128.0, 64.0,
+                                                   50.0, std::vector<std::string>{"compute"});
 }
 
-model::Component make_local_sram_component() {
-  return {"local_sram", model::ComponentType::Sram, 4.0, 0.2, 0.0, 512.0, 25.0, 0.0, {"compute"}};
+std::shared_ptr<model::Component> make_local_sram_component() {
+  return std::make_shared<model::MemoryComponent>("local_sram", model::ComponentType::Sram,
+                                                   4.0, 0.2, 512.0, 25.0,
+                                                   std::vector<std::string>{"compute"});
 }
 
-model::Component make_memory_component() {
-  return {"memory_array", model::ComponentType::Dram, 12.0, 0.3, 0.0, 2048.0, 10.0, 0.0, {"memory"}};
+std::shared_ptr<model::Component> make_memory_component() {
+  return std::make_shared<model::MemoryComponent>("memory_array", model::ComponentType::Dram,
+                                                   12.0, 0.3, 2048.0, 10.0,
+                                                   std::vector<std::string>{"memory"});
 }
 
-model::Component make_router_component() {
-  return {"d2d_router", model::ComponentType::Router, 1.5, 0.1, 0.0, 0.0, 80.0, 0.0, {"compute", "memory"}};
+std::shared_ptr<model::Component> make_router_component() {
+  return std::make_shared<model::RouterComponent>("d2d_router", 1.5, 0.1, 80.0, 0.0,
+                                                   std::vector<std::string>{"compute", "memory"});
 }
 
 model::Tier make_compute_tier(const model::TierRole& role) {

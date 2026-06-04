@@ -6,9 +6,7 @@ namespace waf3d::model {
 
 namespace {
 
-bool has_required_tiers(const WaferCandidate& candidate) {
-  return candidate.tiers.size() == 2;
-}
+bool has_required_tiers(const WaferCandidate& candidate) { return candidate.tiers.size() == 2; }
 
 }  // namespace
 
@@ -18,7 +16,7 @@ ResourceVector extract_resources(const WaferCandidate& candidate) {
   for (const auto& tier : candidate.tiers) {
     rv.compute_units += tier.compute_units();
     rv.memory_mb += tier.memory_mb();
-    rv.lateral_bw_gbps += tier.local_d2d_bandwidth_gbps;
+    rv.lateral_bw_gbps += tier.bandwidth_gbps();
     rv.power_margin += tier.role.power_density_scale;
     total_area += tier.area_mm2();
   }
@@ -58,7 +56,7 @@ LegalityReport check_legality(const WaferCandidate& candidate) {
 
   for (const auto& tier : candidate.tiers) {
     for (const auto& component : tier.components) {
-      if (!tier.is_component_legal(component)) {
+      if (!tier.is_component_legal(*component)) {
         report.is_legal = false;
         report.failed_checks.push_back("component_illegal_for_tier_role");
       }

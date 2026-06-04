@@ -2,7 +2,6 @@
 
 #include <filesystem>
 #include <fstream>
-#include <iomanip>
 #include <sstream>
 
 namespace waf3d::exporter {
@@ -43,8 +42,7 @@ void write_json_stub(const std::vector<model::WaferCandidate>& candidates, const
   out << "]\n";
 }
 
-void write_summary(const std::vector<model::WaferCandidate>& candidates,
-                   const fs::path& file) {
+void write_summary(const std::vector<model::WaferCandidate>& candidates, const fs::path& file) {
   std::ofstream out(file);
   out << "legal_candidates: " << candidates.size() << '\n';
   for (const auto& c : candidates) {
@@ -54,6 +52,33 @@ void write_summary(const std::vector<model::WaferCandidate>& candidates,
 
 }  // namespace
 
+void write_workload_txt(const model::TransformerWorkload& workload, const fs::path& file) {
+  std::ofstream out(file);
+  out << "# name training flops activation_mb memory_bw_gbps communication_gbps\n";
+  for (const auto& layer : workload.layers) {
+    out << layer.name << ' ' << layer.flops << ' ' << layer.activation_mb << ' '
+        << layer.memory_bw_gbps << ' ' << layer.communication_gbps << '\n';
+  }
+}
+
+void write_logical_network_json(const model::WaferCandidate& candidate, const fs::path& file) {
+  std::ofstream out(file);
+  const int columns = candidate.tiers.empty() ? 0 : 1;
+  const int rows = static_cast<int>(candidate.tiers.size());
+  out << "{\n  \"logical-dims\": [\"" << columns << "\", \"" << rows << "\"]\n}\n";
+}
+
+void write_network_yml(const model::WaferCandidate& candidate, const fs::path& file) {
+  std::ofstream out(file);
+  const int rows = candidate.tiers.empty() ? 0 : 1;
+  const int columns = static_cast<int>(candidate.tiers.size());
+  const auto bw = candidate.resource_vector.vertical_bw_gbps / 4.0;
+  out << "topology: [Ring, Ring]\n";
+  out << "npus_count: [" << columns << ", " << rows << "]\n";
+  out << "bandwidth: [" << bw << ", " << bw << "]\n";
+  out << "latency: [10.0, 10.0]\n";
+}
+
 void write_outputs(const std::vector<model::WaferCandidate>& candidates,
                    const fs::path& output_dir) {
   fs::create_directories(output_dir);
@@ -61,6 +86,10 @@ void write_outputs(const std::vector<model::WaferCandidate>& candidates,
   write_yaml_stub(candidates, output_dir / "candidates.yaml");
   write_json_stub(candidates, output_dir / "candidates.json");
   write_summary(candidates, output_dir / "summary.txt");
+  if (!candidates.empty()) {
+    write_network_yml(candidates.front(), output_dir / "network.yml");
+    write_logical_network_json(candidates.front(), output_dir / "logical_network.json");
+  }
 }
 
 }  // namespace waf3d::exporter
